@@ -2,6 +2,7 @@ name: Harbour readings
 
 # Reads the live wind and wave numbers off the Port of Tauranga harbour conditions picture every three
 # minutes and keeps the last 24 hours in harbour.json on the harbour-data branch, where the app loads it.
+# Every reading is also kept by day in history/ (about 45 days) so the app can show past days.
 # GitHub's own schedule is too patchy for every-few-minutes runs, so each run starts about once an hour
 # and keeps reading for close to an hour. The branch is rewritten as a single commit each time.
 
@@ -36,16 +37,19 @@ jobs:
           LAST=""
           while [ "$(date +%s)" -lt "$END" ]; do
             START=$(date +%s)
-            if git fetch -q --depth 1 "$REMOTE" harbour-data 2>/dev/null; then git show FETCH_HEAD:harbour.json > harbour.json 2>/dev/null || rm -f harbour.json; fi
+            if git fetch -q --depth 1 "$REMOTE" harbour-data 2>/dev/null; then
+              git show FETCH_HEAD:harbour.json > harbour.json 2>/dev/null || rm -f harbour.json
+              rm -rf history; git archive FETCH_HEAD history 2>/dev/null | tar -x 2>/dev/null || true
+            fi
             if curl -sSL --fail --max-time 30 -A "DaysOffshore personal surf app (github.com/${{ github.repository }})" -D headers.txt -o potsum.jpg "https://www.port-tauranga.co.nz/cameras/potsum.jpg"; then
               MOD=$(grep -i '^last-modified:' headers.txt | tail -1 | cut -d' ' -f2- | tr -d '\r')
               if [ -n "$MOD" ] && [ "$MOD" != "$LAST" ]; then
-                if python3 ../.github/scripts/harbour-read.py potsum.jpg "$MOD" harbour.json; then
+                if python3 ../.github/scripts/harbour-read.py potsum.jpg "$MOD" harbour.json history; then
                   LAST="$MOD"
-                  git add harbour.json
+                  git add harbour.json history
                   git -c user.name="harbour-log" -c user.email="harbour-log@users.noreply.github.com" commit -q -m "Harbour readings" --allow-empty
                   git push -q -f "$REMOTE" HEAD:harbour-data || echo "push failed, will retry next round"
-                  git update-ref -d HEAD 2>/dev/null; git rm -q --cached harbour.json 2>/dev/null || true
+                  git update-ref -d HEAD 2>/dev/null; git rm -rq --cached . 2>/dev/null || true
                 fi
               fi
             else

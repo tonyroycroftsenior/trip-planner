@@ -8,6 +8,7 @@ of that digit. A digit that does not match clearly is left out rather than guess
 
 Usage: harbour-read.py IMAGE "LAST-MODIFIED"            prints one reading as JSON
        harbour-read.py IMAGE "LAST-MODIFIED" HISTORY    also adds it to the HISTORY json file (rolling 24 hours)
+       harbour-read.py IMAGE "LAST-MODIFIED" HISTORY DIR  and keeps every reading by day in DIR (one file per day)
 
 LAST-MODIFIED is the picture's Last-Modified header, e.g. "Tue, 10 Nov 2026 21:09:02 GMT": the time the port
 last redrew it, which is the time of the readings.
@@ -176,6 +177,32 @@ def local_stamp(http_date):
     return parsedate_to_datetime(http_date).astimezone(ZoneInfo("Pacific/Auckland")).strftime("%Y-%m-%dT%H:%M")
 
 
+def save_history(folder, rows, keep_days=45):
+    """Keep every reading in one file per New Zealand day (history/2026-12-03.json) plus history/index.json
+    listing the days, so the app can show any past day. Merges the rolling 24 hours in each run, so gaps
+    and the first run backfill themselves. Days older than keep_days are dropped."""
+    import os
+    os.makedirs(folder, exist_ok=True)
+    by_day = {}
+    for r in rows:
+        by_day.setdefault(r["t"][:10], []).append(r)
+    for day, new in by_day.items():
+        path = os.path.join(folder, day + ".json")
+        try:
+            old = json.load(open(path)).get("readings", [])
+        except Exception:
+            old = []
+        merged = {r["t"]: r for r in old}
+        merged.update({r["t"]: r for r in new})
+        json.dump({"day": day, "tz": "Pacific/Auckland", "readings": [merged[k] for k in sorted(merged)]},
+                  open(path, "w"), separators=(",", ":"))
+    days = sorted(f[:-5] for f in os.listdir(folder) if len(f) == 15 and f.endswith(".json") and f[4] == "-")
+    for old_day in days[:-keep_days]:
+        os.remove(os.path.join(folder, old_day + ".json"))
+    days = days[-keep_days:]
+    json.dump({"days": days}, open(os.path.join(folder, "index.json"), "w"), separators=(",", ":"))
+
+
 if __name__ == "__main__":
     reading, raw = read(sys.argv[1], local_stamp(sys.argv[2]))
     print(json.dumps({"reading": reading, "raw": raw}))
@@ -193,3 +220,5 @@ if __name__ == "__main__":
         json.dump({"source": "Port of Tauranga harbour conditions, port-tauranga.co.nz", "tz": "Pacific/Auckland",
                    "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "readings": rows},
                   open(sys.argv[3], "w"), separators=(",", ":"))
+        if len(sys.argv) > 4:
+            save_history(sys.argv[4], rows)

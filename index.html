@@ -6,25 +6,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Days Offshore">
-<meta name="theme-color" content="#e8dccb">
+<meta name="theme-color" content="#0d1a26">
 <title>Days Offshore</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout: date range strip first, then the best trip and ranked regions, then one spot's swell, wind, tide and weather chart. */
 :root {
-  /* Dune: warm sand ground, cream cards, earthy brown text, clay accent, sea-blue for water, golden sun from the logo */
-  --bg: #e8dccb; --surface: #f5ede1; --fg: #3d3226; --muted: #85755f; --line: #d4c4ad;
-  --accent: #a3683f; --accent-soft: #efdfcd; --fair: #c98a3e; --fair-soft: #f1e2cc;
-  --poor: #9a8a75; --poor-soft: #e4d8c6; --note: #f1e0c8; --note-fg: #7a4f2a;
-  --sun: #d9a441; --sun-soft: #f1e2c0; --cloud: #cdbfab; --cloud-dark: #9a8a75; --rain: #5e8798; --tide: #5e8798;
-  --wind-off: #5b8c51; --wind-on: #b4584a; --wind-other: #c08436;
-  --score-good: #5b8c51; --score-ok: #c08436; --score-bad: #b4584a;
+  /* Chart Room x Surf Club: navy instrument panel, sand text, buoy-orange accent, chunky friendly type with condensed instrument labels */
+  --bg: #0d1a26; --surface: #132536; --surface-2: #16293a; --fg: #efe8d8; --muted: #a9bccd; --line: #24384b;
+  --accent: #f08a4b; --accent-soft: #362e2d; --fair: #f2c230; --fair-soft: #33301f;
+  --poor: #6f8499; --poor-soft: #1c3042; --note: #3a2f1e; --note-fg: #f5cf98;
+  --sun: #f2c230; --sun-soft: #33301f; --cloud: #4a5e72; --cloud-dark: #8197ab; --rain: #5fb6d9; --tide: #5fb6d9;
+  --wind-off: #5fd38d; --wind-on: #f2675a; --wind-other: #f2c230;
+  --score-good: #5fd38d; --score-ok: #f2c230; --score-bad: #f2675a;
   --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color-scheme: light;
+  --font-body: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --r: 18px;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -277,6 +278,72 @@ footer a { color: var(--accent); }
 .loading { color: var(--muted); font-size: 14px; padding: 18px 0; }
 @media (max-width: 420px) { h1 { font-size: 29px; } }
 @media (prefers-reduced-motion: no-preference) { .rank-item, .rd, .chip, .links a, .btn { transition: border-color 0.12s, background 0.12s; } }
+
+/* ---- Chart Room x Surf Club look (v81) ---- */
+.wave-rule { display: none; }
+h1 { font-size: 26px; letter-spacing: -0.03em; }
+h2 { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+.label { font-size: 13px; letter-spacing: 0.1em; font-weight: 600; }
+.hint { font-size: 13.5px; }
+.brand .logo { width: 38px; height: 38px; border-radius: 10px; }
+.btn { border-radius: 999px; border-width: 2px; padding: 7px 14px; font-weight: 600; background: transparent; }
+.chip, .chips button, .range-btns button { border-width: 2px; border-radius: 999px; background: transparent; }
+.links a { border-width: 2px; border-radius: 999px; background: transparent; }
+.rank-item, .run, .hw-day, .sbox, .tide-box, .sun-box, .tide-now, .chart-card, .cond, .hw-analysis, details.settings, .notif-group { border-width: 2px; border-radius: var(--r); }
+.run, .rank-item, .hw-day, .tide-now, .tide-box, .sun-box { background: transparent; }
+.best { border-radius: 22px; border-width: 2px; }
+.rd { border-width: 2px; border-radius: 14px; background: transparent; }
+.now-card { border: 0; background: transparent; border-radius: 0; gap: 12px; }
+.now-title { padding: 0 4px; }
+.now-title h3 { font-weight: 800; font-size: 20px; }
+.now-foot { padding: 0 4px; }
+.now-bottom { padding: 0; }
+.live-line { margin: 0; background: var(--surface-2); border: 0; border-radius: 14px; padding: 10px 12px; }
+.live-line .dot { background: var(--accent); }
+.now-map .tiles, .compass .tiles { filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(0.78) contrast(0.95); opacity: 0.85; }
+.now-map .attr, .compass .attr { color: var(--muted); background: rgba(13, 26, 38, 0.7); }
+.wind-badge { background: var(--surface-2); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+.wind-tag { background: var(--surface-2); border-color: var(--line); }
+/* wind dial and readout boxes on the Right now card */
+.wind-dial { border: 2px solid var(--line); border-radius: 22px; padding: 14px 16px; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; cursor: pointer; }
+.wind-dial svg { width: 124px; height: 124px; display: block; }
+.wind-dial .k { font-family: var(--font-data); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+.wind-dial .spd { font-family: var(--font-display); font-weight: 800; font-size: 46px; line-height: 0.95; letter-spacing: -0.02em; }
+.wind-dial .spd small { font-size: 18px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.wind-dial .gst { font-size: 14px; }
+.kind-pill { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--bg); background: var(--wb, var(--accent)); padding: 3px 11px; border-radius: 999px; }
+.readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; cursor: pointer; }
+.readout { border: 2px solid var(--line); border-radius: var(--r); padding: 10px 12px; min-width: 0; }
+.readout .k { font-family: var(--font-data); font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+.readout .v { font-family: var(--font-display); font-weight: 800; font-size: 27px; line-height: 1.1; }
+.readout .v small { font-size: 14px; color: var(--muted); font-weight: 600; }
+.readout .s { font-size: 12.5px; color: var(--muted); }
+.src-tag { font-family: var(--font-data); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
+.src-tag .live { color: var(--accent); }
+/* verdict: the plain-talking go call */
+.go-alert { margin: 4px 0 2px; padding: 18px 18px 20px; border-radius: 22px; background: var(--surface-2); color: var(--fg); font-size: 40px; line-height: 0.98; letter-spacing: -0.03em; position: relative; overflow: hidden; }
+.go-alert .where { display: block; font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-bottom: 8px; }
+.go-alert small { font-size: 15px; font-weight: 500; color: var(--fg); opacity: 1; margin-top: 10px; letter-spacing: 0; line-height: 1.4; position: relative; }
+.go-alert small b { color: var(--accent); }
+.go-alert svg.swell { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46px; }
+/* tab bar: floating pill */
+.tabs-nav.layout-bottom { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); background: var(--surface-2); border: 0; border-radius: 28px; padding: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.tabs-nav.layout-bottom .tab { color: var(--fg); font-size: 11px; font-weight: 700; }
+.tabs-nav.layout-bottom .tab[aria-selected="true"] { color: var(--accent); }
+.tabs-nav.layout-bottom .tab[aria-selected="true"] .ico { background: transparent; padding: 0; width: 22px; height: 22px; }
+body.has-bottom-tabs { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.sheet-back { background: rgba(4, 9, 14, 0.62); bottom: 0; }
+.sheet { border-radius: 22px 22px 0 0; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.note { border-radius: 14px; }
+.form select, .form input[type="number"], .origin select { border-width: 2px; border-radius: 12px; }
+/* history picker in the measured-readings box */
+.hist-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hist-pick select { font: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 5px 10px; }
+.btn.primary-btn { background: var(--accent); border-color: var(--accent); color: var(--bg) !important; }
+.best { background: var(--surface-2); }
+.rd.in { background: var(--surface-2); border-color: var(--surface-2); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+.hist-chart svg { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body class="has-bottom-tabs">
@@ -463,7 +530,7 @@ footer a { color: var(--accent); }
     <p>Each spot's offshore direction, best swell, size range and best tide started from surf guides. Change them under Adjust this spot if they don't match what you know. Drive times from Mount Maunganui are set for each spot. From other places they're rough estimates from distance.</p>
 
     <h3>Credits</h3>
-    <p>For the Mount spots, the Live line and the last-3-hours tables on the Home tab are real measurements, not forecasts: the wave buoy at A-Beacon and the wind at Tug Berth, read off the Port of Tauranga harbour conditions page every few minutes between about 4am and 11pm. If a number on the page can't be read clearly it is left blank rather than guessed.</p>
+    <p>For the Mount spots, the Live line, the wind dial, the wave boxes and the past readings (last 3 hours, today, or any day from about the last 6 weeks) on the Home tab are real measurements, not forecasts: the wave buoy at A-Beacon and the wind at Tug Berth, read off the Port of Tauranga harbour conditions page every few minutes between about 4am and 11pm. If a number on the page can't be read clearly it is left blank rather than guessed.</p>
     <p>Forecast data by Open-Meteo. Map data © OpenStreetMap contributors. Swellmap, Surfline, Surf-forecast, Windy and MetService links open their own sites; Days Offshore isn't connected to them.</p>
   </section>
 
@@ -478,14 +545,14 @@ footer a { color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 80 · Live dials</span>
+    <span>App version 81 · New look, past buoy readings</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 80;
+  var APP_VERSION = 81;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -1221,36 +1288,98 @@ footer a { color: var(--accent); }
     if (r.water !== null && r.water !== undefined) bits.push("water " + r.water.toFixed(1) + "°");
     var when = (r.t.slice(0, 10) !== new Date().toLocaleDateString("en-CA", { timeZone: TZ }) ? "yesterday " : "") + hm12(r.t.slice(11, 16));
     return '<div class="live-line' + (fresh ? "" : " stale") + '"><span class="dot"></span><span><b>' + (fresh ? "Live " : "Last live reading ") + esc(when) + "</b> · " + esc(bits.join(" · ")) +
-      ' <span class="hint">· measured at Tug Berth and the A-Beacon buoy · tap a dial for the last 3 hours</span></span></div>';
+      ' <span class="hint">· measured at Tug Berth and the A-Beacon buoy · tap the wind dial or wave boxes for past readings</span></span></div>';
   }
   /* The last 3 hours of measured readings, for the top of the wind and wave sheets */
+  /* Past readings: history/<day>.json on the harbour-data branch holds every reading for that New Zealand day
+     (kept about 45 days), history/index.json lists the days. Loaded only when a day is picked. */
+  var HIST_BASE = HARBOUR_URL.replace(/harbour\.json$/, "history/"), histDays = null, histCache = {}, histLoading = {};
+  function loadHistIndex() {
+    if (histDays || histLoading.index) return; histLoading.index = true;
+    fetch(HIST_BASE + "index.json?t=" + Math.floor(Date.now() / 600000), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { histDays = j && j.days ? j.days : []; if (sheetState.live && !document.getElementById("sheet").hidden) renderSheetKeep(); })
+      .catch(function () { histDays = []; }).then(function () { histLoading.index = false; });
+  }
+  function loadHistDay(day) {
+    if (histCache[day] || histLoading[day]) return; histLoading[day] = true;
+    fetch(HIST_BASE + day + ".json?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { histCache[day] = j && j.readings ? j.readings : []; })
+      .catch(function () { histCache[day] = []; })
+      .then(function () { histLoading[day] = false; if (sheetState.live && !document.getElementById("sheet").hidden) renderSheetKeep(); });
+  }
+  function renderSheetKeep() { var sc = document.querySelector("#sheet .sheet"), top = sc ? sc.scrollTop : 0; renderSheet(); if (sc) sc.scrollTop = top; }
+  function nzDay(offset) { var d = new Date(Date.now() + offset * 86400000); return d.toLocaleDateString("en-CA", { timeZone: TZ }); }
+  function dayName(day) {
+    if (day === nzDay(0)) return "Today"; if (day === nzDay(-1)) return "Yesterday";
+    var d = new Date(day + "T12:00:00Z"); return d.toLocaleDateString("en-NZ", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  /* Line chart of measured readings against clock time */
+  function histChartSVG(rows, series, unit, minTop) {
+    var pts = rows.map(function (r) { return { m: +r.t.slice(11, 13) * 60 + +r.t.slice(14, 16) + (r.t.slice(0, 10) !== rows[0].t.slice(0, 10) ? 1440 : 0), r: r }; });
+    if (pts.length < 2) return "";
+    var W = 340, H = 130, L = 30, R = 8, T = 10, B = 22, m0 = pts[0].m, m1 = pts[pts.length - 1].m; if (m1 <= m0) m1 = m0 + 1;
+    var top = minTop; pts.forEach(function (p) { series.forEach(function (sr) { var v = p.r[sr.k]; if (v !== null && v !== undefined && v > top) top = v; }); });
+    top = Math.ceil(top / (minTop / 2)) * (minTop / 2);
+    function X(m) { return L + (W - L - R) * (m - m0) / (m1 - m0); } function Y(v) { return T + (H - T - B) * (1 - v / top); }
+    var g = "";
+    [0, top / 2, top].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" style="stroke:var(--line);stroke-width:1"/><text x="' + (L - 5) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" style="fill:var(--muted);font-family:var(--font-data);font-size:10px">' + (Math.round(v * 10) / 10) + "</text>"; });
+    var span = m1 - m0, step = span > 900 ? 180 : span > 360 ? 60 : 30;
+    for (var mm = Math.ceil(m0 / step) * step; mm <= m1; mm += step) { var h = Math.floor(mm / 60) % 24; g += '<text x="' + X(mm).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="fill:var(--muted);font-family:var(--font-data);font-size:10px">' + (mm % 60 ? (h % 12 || 12) + ":" + ("0" + mm % 60).slice(-2) : (h % 12 || 12) + (h < 12 ? "am" : "pm")) + "</text>"; }
+    series.forEach(function (sr) {
+      var d = "", pen = false;
+      pts.forEach(function (p, i) { var v = p.r[sr.k]; if (v === null || v === undefined || (i && p.m - pts[i - 1].m > 30)) { pen = false; if (v === null || v === undefined) return; } d += (pen ? "L" : "M") + X(p.m).toFixed(1) + " " + Y(v).toFixed(1) + " "; pen = true; });
+      g += '<path d="' + d + '" style="fill:none;stroke:' + sr.col + ';stroke-width:2;stroke-linejoin:round' + (sr.dash ? ";stroke-dasharray:" + sr.dash : "") + '"/>';
+    });
+    return '<div class="hist-chart"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(unit) + ' over the chosen time">' + g + "</svg></div>";
+  }
   function liveBoxHTML(kind, s) {
     if (s.region !== "Mount Maunganui") return "";
-    var rows = harbourRows(180);
-    var waves = kind === "waves";
-    rows = rows.filter(function (x) { return waves ? x.r.wave_sig !== null || x.r.wave_max !== null : x.r.tug_wind !== null; });
-    var head = '<div class="shead"><div><div class="label">Measured · last 3 hours</div><b style="font-family:var(--font-display);font-size:18px">' + (waves ? "A-Beacon wave buoy" : "Tug Berth wind") + "</b></div>" +
-      (rows.length ? '<span class="hint">latest ' + esc(hm12(rows[0].r.t.slice(11, 16))) + "</span>" : "") + "</div>";
-    var src = 'Read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener" style="color:var(--accent)">Port of Tauranga harbour conditions</a> page every few minutes, 4am to 11pm.';
-    if (!rows.length) return '<div class="sbox">' + head + '<p class="hint" style="margin:0">No readings logged in the last 3 hours yet. ' + src + "</p></div>";
-    var r0 = rows[0].r, top, table;
+    var waves = kind === "waves", day = sheetState.liveDay || null;
+    loadHistIndex();
+    var rows, title;
+    if (!day) { rows = harbourRows(180).map(function (x) { return x.r; }); title = "Measured · last 3 hours"; }
+    else if (day === nzDay(0) && harbour) { rows = harbour.readings.filter(function (r) { return r.t.slice(0, 10) === day; }).slice().reverse(); if (histCache[day] && histCache[day].length > rows.length) rows = histCache[day].slice().reverse(); else if (!histCache[day]) loadHistDay(day); title = "Measured · today"; }
+    else { if (!histCache[day]) loadHistDay(day); rows = (histCache[day] || []).slice().reverse(); title = "Measured · " + dayName(day); }
+    rows = rows.filter(function (r) { return waves ? r.wave_sig !== null || r.wave_max !== null : r.tug_wind !== null; });
+    var days = (histDays || []).slice().reverse(), today = nzDay(0), yest = nzDay(-1);
+    var older = days.filter(function (d) { return d !== today && d !== yest; });
+    function hb(val, lab) { return '<button type="button" data-hist="' + val + '" aria-pressed="' + ((day || "") === val) + '">' + lab + "</button>"; }
+    var picker = '<div class="hist-pick range-btns">' + hb("", "Last 3h") + hb(today, "Today") + (days.indexOf(yest) >= 0 ? hb(yest, "Yesterday") : "") +
+      (older.length ? '<select id="hist-day" aria-label="Pick an earlier day"><option value="">Earlier day…</option>' + older.map(function (d) { return '<option value="' + d + '"' + (d === day ? " selected" : "") + ">" + esc(dayName(d)) + "</option>"; }).join("") + "</select>" : "") + "</div>";
+    var head = '<div class="shead"><div><div class="label">' + esc(title) + '</div><b style="font-family:var(--font-display);font-size:18px">' + (waves ? "A-Beacon wave buoy" : "Tug Berth wind") + "</b></div>" +
+      (rows.length ? '<span class="hint">' + (day ? rows.length + " readings" : "latest " + esc(hm12(rows[0].t.slice(11, 16)))) + "</span>" : "") + "</div>" + picker;
+    var src = 'Read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener" style="color:var(--accent)">Port of Tauranga harbour conditions</a> page every few minutes, 4am to 11pm. Past days are kept for about 6 weeks.';
+    if (!rows.length) return '<div class="sbox">' + head + '<p class="hint" style="margin:0">' + (day && !histCache[day] && day !== today ? "Loading readings…" : "No readings logged for this time yet.") + " " + src + "</p></div>";
+    var r0 = rows[0], top, table;
+    function peak(k) { var b = null; rows.forEach(function (r) { if (r[k] !== null && r[k] !== undefined && (b === null || r[k] > b[k])) b = r; }); return b; }
+    /* Day views show every 15 minutes in the table; the chart uses every reading */
+    var trows = day ? rows.filter(function (r, i) { return i === 0 || +r.t.slice(14, 16) % 15 < 3; }) : rows;
+    var chron = rows.slice().reverse();
     if (waves) {
-      top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.wave_sig, 1) + '<small>m significant</small></span><span class="v">' + liveNum(r0.wave_max, 1) + '<small>m biggest</small></span><span class="v">' + liveNum(r0.wave_per, 1) + "<small>seconds</small></span></div>";
-      table = "<thead><tr><th>Time</th><th>Sig m</th><th>Max m</th><th>Period s</th></tr></thead><tbody>" + rows.map(function (x) {
-        var r = x.r; return "<tr><td>" + esc(hm12(r.t.slice(11, 16))) + '</td><td style="color:var(--accent)">' + liveNum(r.wave_sig, 1) + '</td><td style="color:var(--fair)">' + liveNum(r.wave_max, 1) + "</td><td>" + liveNum(r.wave_per, 1) + "</td></tr>";
+      if (day) { var ps = peak("wave_sig"), pm = peak("wave_max");
+        top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(ps && ps.wave_sig, 1) + '<small>m peak sig · ' + esc(ps ? hm12(ps.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(pm && pm.wave_max, 1) + '<small>m biggest · ' + esc(pm ? hm12(pm.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(ps && ps.wave_per, 1) + "<small>s at peak</small></span></div>"; }
+      else top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.wave_sig, 1) + '<small>m significant</small></span><span class="v">' + liveNum(r0.wave_max, 1) + '<small>m biggest</small></span><span class="v">' + liveNum(r0.wave_per, 1) + "<small>seconds</small></span></div>";
+      top += '<div class="slegend"><span><i style="border-color:var(--accent)"></i>Significant</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Biggest</span></div>' +
+        histChartSVG(chron, [{ k: "wave_sig", col: "var(--accent)" }, { k: "wave_max", col: "var(--fair)", dash: "6 4" }], "Wave height in metres", 1);
+      table = "<thead><tr><th>Time</th><th>Sig m</th><th>Max m</th><th>Period s</th></tr></thead><tbody>" + trows.map(function (r) {
+        return "<tr><td>" + esc(hm12(r.t.slice(11, 16))) + '</td><td style="color:var(--accent)">' + liveNum(r.wave_sig, 1) + '</td><td style="color:var(--fair)">' + liveNum(r.wave_max, 1) + "</td><td>" + liveNum(r.wave_per, 1) + "</td></tr>";
       }).join("") + "</tbody>";
     } else {
       var kc = function (r) { var k = windKind(s, { ws: r.tug_wind, wdir: r.tug_dir }); return { k: k, col: k === "offshore" ? "var(--wind-off)" : k === "onshore" ? "var(--wind-on)" : "var(--wind-other)" }; };
       var k0 = kc(r0);
-      top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.tug_wind, 0) + '<small>kts wind</small></span><span class="v">' + liveNum(r0.tug_gust, 0) + '<small>kts gusts</small></span><span class="v" style="font-size:15px">' + esc(dirTxt(r0.tug_dir)) + '<small style="color:' + k0.col + ';font-weight:600">' + esc(k0.k === "cross" ? "cross-shore" : k0.k) + "</small></span></div>";
-      table = "<thead><tr><th>Time</th><th>Wind/Gust</th><th>Direction</th><th></th></tr></thead><tbody>" + rows.map(function (x) {
-        var r = x.r, c2 = kc(r);
+      if (day) { var pw = peak("tug_wind"), pg = peak("tug_gust"), offN = rows.filter(function (r) { return kc(r).k === "offshore"; }).length;
+        top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(pw && pw.tug_wind, 0) + '<small>kts strongest · ' + esc(pw ? hm12(pw.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(pg && pg.tug_gust, 0) + '<small>kts top gust</small></span><span class="v">' + Math.round(100 * offN / rows.length) + '%<small style="color:var(--wind-off);font-weight:600">of readings offshore</small></span></div>'; }
+      else top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.tug_wind, 0) + '<small>kts wind</small></span><span class="v">' + liveNum(r0.tug_gust, 0) + '<small>kts gusts</small></span><span class="v" style="font-size:15px">' + esc(dirTxt(r0.tug_dir)) + '<small style="color:' + k0.col + ';font-weight:600">' + esc(k0.k === "cross" ? "cross-shore" : k0.k) + "</small></span></div>";
+      top += '<div class="slegend"><span><i style="border-color:var(--fg)"></i>Wind</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Gusts</span></div>' +
+        histChartSVG(chron, [{ k: "tug_wind", col: "var(--fg)" }, { k: "tug_gust", col: "var(--fair)", dash: "6 4" }], "Wind in knots", 10);
+      table = "<thead><tr><th>Time</th><th>Wind/Gust</th><th>Direction</th><th></th></tr></thead><tbody>" + trows.map(function (r) {
+        var c2 = kc(r);
         return "<tr><td>" + esc(hm12(r.t.slice(11, 16))) + '</td><td style="color:' + c2.col + '">' + r.tug_wind + "/" + liveNum(r.tug_gust, 0) + "</td><td>" + (r.tug_dir !== null ? arrowIcon(r.tug_dir, c2.col) + " " + esc(compass(r.tug_dir) + " " + r.tug_dir + "°") : "–") + '</td><td style="color:' + c2.col + '">' + esc(c2.k === "cross" ? "cross-shore" : c2.k) + "</td></tr>";
       }).join("") + "</tbody>";
     }
     var abLive = harbourRows(180).some(function (x) { return x.r.ab_gust; });
-    var note = waves ? "The buoy sits off the harbour entrance, so it measures the open-sea waves heading for the Mount beaches. Significant is the average of the biggest third of waves. "
-      : "Tug Berth is on the harbour side of the Mount, so it can read lighter than the beach in onshore winds. " + (abLive ? "" : "A-Beacon's own wind sensor is reading zero at the moment, so it's left out. ");
+    var note = (day ? "Table shows every 15 minutes; the chart has every reading. " : "") + (waves ? "The buoy sits off the harbour entrance, so it measures the open-sea waves heading for the Mount beaches. Significant is the average of the biggest third of waves. "
+      : "Tug Berth is on the harbour side of the Mount, so it can read lighter than the beach in onshore winds. " + (abLive ? "" : "A-Beacon's own wind sensor is reading zero at the moment, so it's left out. "));
     return '<div class="sbox">' + head + top + '<div class="htable live-scroll"><table>' + table + "</table></div>" + '<p class="hint" style="margin:0">' + note + src + "</p></div>";
   }
   /* On the Home spot card: what the wind is actually doing now, so a forecast "offshore" can be checked */
@@ -1280,8 +1409,8 @@ footer a { color: var(--accent); }
       if (!t || (t.level !== "Low" && t.level !== "Mid")) return "";
       var w = live.wave_sig;
       if (w < 0.4) return "";
-      return '<span class="go-alert">' + (w < 0.8 ? "Great for longboarding at " : "Good for shortboarding at ") + esc(s.name) + " now" +
-        "<small>Measured " + esc(hm12(live.t.slice(11, 16))) + ": offshore " + esc(live.tug_wind + " kts " + compass(live.tug_dir)) + " · waves " + w.toFixed(1) + " m" + (live.wave_per !== null ? " at " + live.wave_per.toFixed(1) + " s" : "") + esc(tideTxt) + "</small></span>";
+      return verdictHTML(s, w < 0.8 ? "Grab the longboard." : "Grab the shortboard.",
+        "Measured " + esc(hm12(live.t.slice(11, 16))) + ": <b>offshore</b> " + esc(live.tug_wind + " kts " + compass(live.tug_dir)) + " · waves " + w.toFixed(1) + " m" + (live.wave_per !== null ? " at " + live.wave_per.toFixed(1) + " s" : "") + esc(tideTxt));
     }
     var H = alertCfg.home, ws = c.ws, wdir = c.wdir, sw = c.sh !== null ? c.sh : c.wh, ft = sw !== null ? surfFt(s, c) : null, src = "Forecast for " + clock(nowH);
     if (live && live.tug_wind !== null && live.tug_dir !== null) {
@@ -1291,8 +1420,12 @@ footer a { color: var(--accent); }
     if (ws === null || wdir === null || sw === null || ft === null || sw < H.minSwell) return "";
     var off = angDiff(wdir, s.offshore) <= 40, light = H.countLightWind && ws <= 5;
     if (!off && !light) return "";
-    return '<span class="go-alert">Good surf at ' + esc(s.name) + " now" +
-      "<small>" + esc(src) + ": " + (off ? "offshore " : "light ") + esc(Math.round(ws) + " kts " + compass(wdir)) + " · " + esc(ftRange(ft)) + " (" + sw.toFixed(1) + " m)" + esc(tideTxt) + "</small></span>";
+    /* Plain-talking call: strong offshore makes it hard work paddling out */
+    var head = ftBounds(ft)[1] <= 1 ? "Tiny, but clean." : off && ws >= 18 ? "Go, if you can paddle." : off ? "Go surf. It's offshore." : "Go surf. Light wind.";
+    return verdictHTML(s, head, esc(ftRange(ft)) + " (" + sw.toFixed(1) + " m). " + esc(src) + ": <b>" + (off ? "offshore" : "light") + "</b> " + esc(Math.round(ws) + " kts " + compass(wdir)) + esc(tideTxt));
+  }
+  function verdictHTML(s, head, detailHTML) {
+    return '<span class="go-alert"><svg class="swell" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 Q30 4 60 26 T120 26 T180 26 T240 26 T300 26 T360 26 V46 H0 Z" style="fill:#1c3449"/></svg><span class="where" style="position:relative">' + esc(s.name) + ' right now</span><span style="position:relative">' + esc(head) + "</span><small>" + detailHTML + "</small></span>";
   }
   function refreshLive(force) {
     loadHarbour(force).then(function (changed) {
@@ -1322,33 +1455,30 @@ footer a { color: var(--accent); }
     if (L && L.air !== null && L.air !== undefined) c.air = L.air;
     var kind = windKind(s, c);
     var wcol = kind === "offshore" ? "var(--wind-off)" : kind === "onshore" ? "var(--wind-on)" : "var(--wind-other)";
-    /* map with wind badge and arrow */
-    var W = 360, H = 230, center = isTauranga ? { lat: -37.648, lon: 176.185 } : { lat: s.lat, lon: s.lon };
-    var pj = projector(center.lat, center.lon, W, H, isTauranga ? 13 : 13);
-    var spotPt = pj.at(s.lat, s.lon);
-    var bx = Math.max(64, Math.min(W - 64, spotPt[0])), by = Math.max(64, Math.min(H - 64, spotPt[1]));
-    var toward = (c.wdir + 180) % 360, rad = (toward - 90) * Math.PI / 180;
-    var x1 = bx - Math.cos(rad) * 112, y1 = by - Math.sin(rad) * 112, x2 = bx - Math.cos(rad) * 58, y2 = by - Math.sin(rad) * 58;
-    var overlay = '<svg class="overlay" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" style="stroke:' + wcol + ';stroke-width:6;stroke-linecap:round"/>' +
-      '<path transform="translate(' + x2.toFixed(1) + "," + y2.toFixed(1) + ") rotate(" + toward + ')" d="M0,-10 L-11,8 L0,3 L11,8 Z" style="fill:' + wcol + '"/>' +
-      [0.35, 0.6, 0.85].map(function (f) { var fx = x1 + (x2 - x1) * f * 0.5, fy = y1 + (y2 - y1) * f * 0.5; return '<path transform="translate(' + fx.toFixed(1) + "," + fy.toFixed(1) + ") rotate(" + toward + ')" d="M-7,6 L0,-2 L7,6" style="fill:none;stroke:' + wcol + ';stroke-width:2.5;stroke-linecap:round;opacity:0.85"/>'; }).join("") +
-      "</svg>";
-    var badgeLeft = "calc(50% + " + Math.round(bx - W / 2) + "px)", badgeTop = "calc(50% + " + Math.round(by - H / 2) + "px)";
-    var kindWord = { offshore: "Offshore", onshore: "Onshore", cross: "Cross-shore", light: "Light" }[kind] || "";
-    var map = '<div class="now-map"><div class="tiles" style="left:50%;top:50%;width:' + W + "px;height:" + H + 'px;transform:translate(-50%,-50%)">' + pj.tiles + "</div>" + overlay +
-      '<div class="wind-tag"><b>' + esc(s.name) + '</b><span style="color:' + wcol + ';font-weight:600">' + esc(kindWord) + "</span> · " + esc(liveWind ? "live " + liveWhen : clock(nowH)) + "</div>" +
-      '<div class="wind-badge tap" role="button" tabindex="0" data-sheet="wind" data-sid="' + s.id + '" style="left:' + badgeLeft + ";top:" + badgeTop + ";--wb:" + wcol + '"><span class="dir">' + esc(compass(c.wdir)) + '</span><span class="spd">' + Math.round(c.ws) + "/" + (c.gust !== null ? Math.round(c.gust) : "–") + '</span><span class="deg">' + Math.round(c.wdir) + "° · kts</span></div>" +
-      '<span class="attr">© OpenStreetMap</span></div>';
+    /* wind dial: compass ring, the spot's offshore arc (within 40 degrees) and an arrow blowing in from where the wind comes from */
+    var kindWord = { offshore: "offshore", onshore: "onshore", cross: "cross-shore", light: "light" }[kind] || "";
+    function cpt(r, deg) { var t = deg * Math.PI / 180; return [66 + r * Math.sin(t), 66 - r * Math.cos(t)]; }
+    var a0 = cpt(60, s.offshore - 40), a1 = cpt(60, s.offshore + 40), tail = cpt(58, c.wdir), head = cpt(12, c.wdir), hb = cpt(24, c.wdir);
+    var perp = (c.wdir + 90) * Math.PI / 180, hw = 7, hl = [hb[0] + hw * Math.sin(perp), hb[1] - hw * Math.cos(perp)], hr = [hb[0] - hw * Math.sin(perp), hb[1] + hw * Math.cos(perp)];
+    var dialSvg = '<svg viewBox="0 0 132 132" role="img" aria-label="' + esc("Wind from " + compass(c.wdir) + ", " + Math.round(c.ws) + " knots, " + kindWord) + '">' +
+      '<path d="M66 66 L' + a0[0].toFixed(1) + " " + a0[1].toFixed(1) + " A60 60 0 0 1 " + a1[0].toFixed(1) + " " + a1[1].toFixed(1) + ' Z" style="fill:var(--wind-off);opacity:0.2"/>' +
+      '<circle cx="66" cy="66" r="60" style="fill:none;stroke:var(--line);stroke-width:1.5"/><circle cx="66" cy="66" r="42" style="fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 4"/>' +
+      [["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(function (q) { var p2 = cpt(51, q[1]); return '<text x="' + p2[0].toFixed(1) + '" y="' + (p2[1] + 4).toFixed(1) + '" text-anchor="middle" style="fill:var(--muted);font-family:var(--font-data);font-size:11px;font-weight:600">' + q[0] + "</text>"; }).join("") +
+      '<line x1="' + tail[0].toFixed(1) + '" y1="' + tail[1].toFixed(1) + '" x2="' + hb[0].toFixed(1) + '" y2="' + hb[1].toFixed(1) + '" style="stroke:' + wcol + ';stroke-width:5;stroke-linecap:round"/>' +
+      '<path d="M' + head[0].toFixed(1) + " " + head[1].toFixed(1) + " L" + hl[0].toFixed(1) + " " + hl[1].toFixed(1) + " L" + hr[0].toFixed(1) + " " + hr[1].toFixed(1) + ' Z" style="fill:' + wcol + '"/></svg>';
+    var dial = '<div class="wind-dial tap" role="button" tabindex="0" data-sheet="wind" data-sid="' + s.id + '" aria-label="Wind details and history">' + dialSvg +
+      '<div><div class="k">WIND · ' + esc(compass(c.wdir) + " " + Math.round(c.wdir)) + '°</div><div class="spd">' + Math.round(c.ws) + "<small> kts</small></div>" +
+      '<div class="gst">' + (c.gust !== null && c.gust !== undefined ? "gusts " + Math.round(c.gust) : "") + '</div><span class="kind-pill" style="--wb:' + wcol + '">' + esc(kindWord) + "</span></div></div>";
     /* gauges */
     var hs = c.wh !== null ? c.wh : c.sh, per = c.sp !== null ? c.sp : c.wp, big = hs === null ? null : hs * 1.8;
     if (liveWave) { hs = L.wave_sig; big = L.wave_max !== null ? L.wave_max : hs * 1.8; if (L.wave_per !== null) per = L.wave_per; }
     var G = ["var(--score-good)", "var(--score-good)", "var(--score-ok)", "var(--score-ok)", "var(--score-bad)", "var(--score-bad)"];
     var P = ["var(--score-bad)", "var(--score-ok)", "var(--score-good)", "var(--score-good)", "var(--score-good)", "var(--score-ok)"];
-    var gauges = '<div class="gauges tap" role="button" tabindex="0" data-sheet="waves" data-sid="' + s.id + '">' +
-      arcGauge(hs, 0, 4, G, hs === null ? "–" : hs.toFixed(1), "METRES", "Wave height") +
-      arcGauge(big, 0, 7, G, big === null ? "–" : big.toFixed(1), "METRES", "Biggest waves") +
-      arcGauge(per, 4, 16, P, per === null ? "–" : per.toFixed(1), "SECONDS", "Period") + "</div>";
+    function rv(v, dp) { return v === null || v === undefined ? "–" : v.toFixed(dp); }
+    var gauges = '<div class="readouts tap" role="button" tabindex="0" data-sheet="waves" data-sid="' + s.id + '" aria-label="Wave details and buoy history">' +
+      '<div class="readout"><div class="k">Waves</div><div class="v">' + rv(hs, 1) + '<small> m</small></div><div class="s">' + (liveWave ? "A-Beacon" : "forecast") + "</div></div>" +
+      '<div class="readout"><div class="k">Biggest</div><div class="v">' + rv(big, 1) + '<small> m</small></div><div class="s">' + (liveWave && L.wave_max !== null ? "measured" : "about 1.8×") + "</div></div>" +
+      '<div class="readout"><div class="k">Period</div><div class="v">' + rv(per, 1) + '<small> s</small></div><div class="s">' + (c.sst !== null && c.sst !== undefined ? "water " + c.sst.toFixed(1) + "°" : "") + "</div></div></div>";
     /* tide: current state and next two turns */
     var tides = dd.tides.concat(model.spots[s.id][1] ? model.spots[s.id][1].tides : []);
     var cur = tides[nowH], nxt = tides[nowH + 1], turns = [];
@@ -1373,10 +1503,10 @@ footer a { color: var(--accent); }
       (useLinz ? '<div class="hint" style="font-size:11px">LINZ · ' + esc(dd.tidePort) + "</div>" : "") + "</div></div></div>";
     var sunBox = '<div class="sun-box"><div class="row">☀︎ Sunrise <b style="float:right">' + esc(hhmm(dd.wx.sunrise)) + '</b></div><div class="row">☾ Sunset <b style="float:right">' + esc(hhmm(dd.wx.sunset)) + "</b></div>" +
       '<div class="row">Water <b style="float:right">' + (c.sst !== null && c.sst !== undefined ? c.sst.toFixed(1) + "°C" : "–") + '</b></div><div class="row">Air <b style="float:right">' + (c.air !== null && c.air !== undefined ? c.air.toFixed(1) + "°C" : "–") + "</b></div></div>";
-    el.innerHTML = '<div class="now-title"><h3>Right now' + (isTauranga ? " · Tauranga" : "") + '</h3><span class="label">' + esc(liveWind && liveWave ? "live " + liveWhen + " · measured" : liveWind || liveWave ? "live " + liveWhen + " · " + (liveWind ? "wind" : "waves") + " measured, " + (liveWind ? "waves" : "wind") + " forecast" : clock(nowH) + " · model forecast") + "</span></div>" + liveLineHTML() + map + gauges +
+    el.innerHTML = '<div class="now-title"><h3>Right now' + (isTauranga ? " · Tauranga" : "") + '</h3><span class="label">' + esc(liveWind && liveWave ? "live " + liveWhen + " · measured" : liveWind || liveWave ? "live " + liveWhen + " · " + (liveWind ? "wind" : "waves") + " measured, " + (liveWind ? "waves" : "wind") + " forecast" : clock(nowH) + " · model forecast") + "</span></div>" + liveLineHTML() + dial + gauges +
       '<div class="now-bottom">' + tideBox + sunBox + "</div>" +
-      '<div class="now-foot">Tap the wind or the wave dials for the next 6 to 36 hours. When there is a harbour reading from the last 45 minutes, the wind badge and dials show it: wind measured at Tug Berth, waves at the A-Beacon buoy (significant height, biggest wave and period). Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ official predictions for the nearest standard port, heights above chart datum like a tide table.' +
-      (isTauranga ? ' The Live line and the 3-hour history are measured: they are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions ↗</a> page every few minutes.' : "") + "</div>";
+      '<div class="now-foot">Tap the wind dial or the wave boxes for the next 6 to 36 hours and for past readings. When there is a harbour reading from the last 45 minutes, they show it: wind measured at Tug Berth, waves at the A-Beacon buoy (significant height, biggest wave and period). Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ official predictions for the nearest standard port, heights above chart datum like a tide table.' +
+      (isTauranga ? ' The Live line and the past readings are measured: they are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions ↗</a> page every few minutes.' : "") + "</div>";
   }
 
   /* ---- Detail sheets for the Right now card ---- */
@@ -1593,7 +1723,7 @@ footer a { color: var(--accent); }
 
   function openSheet(kind, sid) {
     logDraft = null;
-    sheetState.kind = kind; sheetState.sid = sid; sheetState.hours = 6; sheetState.live = true;
+    sheetState.kind = kind; sheetState.sid = sid; sheetState.hours = 6; sheetState.live = true; sheetState.liveDay = null;
     renderSheet();
     refreshLive(false);
     document.getElementById("sheet").hidden = false;
@@ -1611,6 +1741,11 @@ footer a { color: var(--accent); }
     if (e.target.id === "sheet") { closeSheet(); return; }
     var b = e.target.closest("[data-hrs]");
     if (b) { sheetState.hours = +b.getAttribute("data-hrs"); renderSheet(); }
+    var hb2 = e.target.closest("[data-hist]");
+    if (hb2) { sheetState.liveDay = hb2.getAttribute("data-hist") || null; renderSheetKeep(); }
+  });
+  document.getElementById("sheet").addEventListener("change", function (e) {
+    if (e.target.id === "hist-day" && e.target.value) { sheetState.liveDay = e.target.value; renderSheetKeep(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.getElementById("sheet").hidden) closeSheet(); });
   document.getElementById("now-card").addEventListener("click", function (e) {
