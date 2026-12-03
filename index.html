@@ -133,7 +133,8 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 18px; margin
 .run:hover { border-color: var(--score-good); }
 .run .run-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .run .run-head b { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
-.run .run-head span { font-family: var(--font-data); font-size: 12px; color: var(--score-good); }
+.run .run-head span { font-family: var(--font-data); font-size: 12px; color: var(--muted); }
+.run .run-head span.good { color: var(--score-good); font-weight: 600; }
 .run .run-day { font-size: 13px; color: var(--muted); }
 .notif-group { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
 .notif-group h3 { font-family: var(--font-display); font-weight: 600; font-size: 15px; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -324,7 +325,7 @@ h2 { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
 .go-alert { margin: 4px 0 2px; padding: 18px 18px 20px; border-radius: 22px; background: var(--surface-2); color: var(--fg); font-size: 40px; line-height: 0.98; letter-spacing: -0.03em; position: relative; overflow: hidden; }
 .go-alert .where { display: block; font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-bottom: 8px; }
 .go-alert small { font-size: 15px; font-weight: 500; color: var(--fg); opacity: 1; margin-top: 10px; letter-spacing: 0; line-height: 1.4; position: relative; }
-.go-alert small b { color: var(--accent); }
+.go-alert small b { color: inherit; }
 .go-alert svg.swell { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46px; }
 /* tab bar: floating pill */
 .tabs-nav.layout-bottom { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); background: var(--surface-2); border: 0; border-radius: 28px; padding: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
@@ -349,6 +350,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .spot-view svg { display: block; border-radius: 18px; }
 .sv-key { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--muted); justify-content: center; }
 .sv-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.go-alert b.off, .run-day b.off { color: var(--wind-off); }
+.go-alert.good { background: var(--wind-off); color: #0d1a26; }
+.go-alert.good .where { color: rgba(13, 26, 38, 0.72); }
+.go-alert.good small, .go-alert.good small b.off { color: #0d1a26; }
+.go-alert.good small b.off { font-weight: 800; }
+.run-day.period { color: var(--fg); }
+.run-day.period .short { color: var(--muted); }
 .hist-chart svg { display: block; width: 100%; height: auto; }
 </style>
 </head>
@@ -551,14 +559,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 85 · Beach-view diagram</span>
+    <span>App version 86 · Green go banner, good periods</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 85;
+  var APP_VERSION = 86;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -1416,7 +1424,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
       var w = live.wave_sig;
       if (w < 0.4) return "";
       return verdictHTML(s, w < 0.8 ? "Grab the longboard." : "Grab the shortboard.",
-        "Measured " + esc(hm12(live.t.slice(11, 16))) + ": <b>offshore</b> " + esc(live.tug_wind + " kts " + compass(live.tug_dir)) + " · waves " + w.toFixed(1) + " m" + (live.wave_per !== null ? " at " + live.wave_per.toFixed(1) + " s" : "") + esc(tideTxt));
+        "Measured " + esc(hm12(live.t.slice(11, 16))) + ': <b class="off">offshore</b> ' + esc(live.tug_wind + " kts " + compass(live.tug_dir)) + " · waves " + w.toFixed(1) + " m" + (live.wave_per !== null ? " at " + live.wave_per.toFixed(1) + " s" : "") + esc(tideTxt), true);
     }
     var H = alertCfg.home, ws = c.ws, wdir = c.wdir, sw = c.sh !== null ? c.sh : c.wh, ft = sw !== null ? surfFt(s, c) : null, src = "Forecast for " + clock(nowH);
     if (live && live.tug_wind !== null && live.tug_dir !== null) {
@@ -1427,11 +1435,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     var off = angDiff(wdir, s.offshore) <= 40, light = H.countLightWind && ws <= 5;
     if (!off && !light) return "";
     /* Plain-talking call: strong offshore makes it hard work paddling out */
-    var head = ftBounds(ft)[1] <= 1 ? "Tiny, but clean." : off && ws >= 18 ? "Go, if you can paddle." : off ? "Go surf. It's offshore." : "Go surf. Light wind.";
-    return verdictHTML(s, head, esc(ftRange(ft)) + " (" + sw.toFixed(1) + " m). " + esc(src) + ": <b>" + (off ? "offshore" : "light") + "</b> " + esc(Math.round(ws) + " kts " + compass(wdir)) + esc(tideTxt));
+    var tiny = ftBounds(ft)[1] <= 1;
+    var head = tiny ? "Tiny, but clean." : off && ws >= 18 ? "Go, if you can paddle." : off ? "Go surf. It's offshore." : "Go surf. Light wind.";
+    return verdictHTML(s, head, esc(ftRange(ft)) + " (" + sw.toFixed(1) + " m). " + esc(src) + ": " + (off ? '<b class="off">offshore</b>' : "light") + " " + esc(Math.round(ws) + " kts " + compass(wdir)) + esc(tideTxt), !tiny);
   }
-  function verdictHTML(s, head, detailHTML) {
-    return '<span class="go-alert"><svg class="swell" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 Q30 4 60 26 T120 26 T180 26 T240 26 T300 26 T360 26 V46 H0 Z" style="fill:#1c3449"/></svg><span class="where" style="position:relative">' + esc(s.name) + ' right now</span><span style="position:relative">' + esc(head) + "</span><small>" + detailHTML + "</small></span>";
+  /* good: the green "go surf" banner; otherwise a plain navy panel */
+  function verdictHTML(s, head, detailHTML, good) {
+    return '<span class="go-alert' + (good ? " good" : "") + '"><svg class="swell" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 Q30 4 60 26 T120 26 T180 26 T240 26 T300 26 T360 26 V46 H0 Z" style="fill:' + (good ? "#4cbd7a" : "#1c3449") + '"/></svg><span class="where" style="position:relative">' + esc(s.name) + ' right now</span><span style="position:relative">' + esc(head) + "</span><small>" + detailHTML + "</small></span>";
   }
   function refreshLive(force) {
     loadHarbour(force).then(function (changed) {
@@ -1836,19 +1846,34 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     var days = [];
     /* Today only counts the hours still to come */
     var nowHr = +new Date().toLocaleString("en-NZ", { timeZone: TZ, hour: "numeric", hour12: false }) % 24;
-    for (var d = 0; d < Math.min(H.daysAhead, model.days.length); d++) { var w = goodWindow(s, d, H, d === 0 && model.days[0].dow === "Today" ? nowHr : 0); if (w) days.push({ d: d, w: w }); }
-    /* When nothing meets the alert rules, still point at the best session coming up */
+    /* Good periods coming up: full sessions by the home rules, plus shorter or smaller offshore windows (an hour or more, swell from 0.3 m) so there's always something to plan around */
+    var shortRule = Object.assign({}, H, { minHours: 1, minSwell: Math.min(H.minSwell, 0.3) }), periods = [];
+    for (var d = 0; d < Math.min(H.daysAhead, model.days.length); d++) {
+      var from = d === 0 && model.days[0].dow === "Today" ? nowHr + 1 : 0;
+      var w = goodWindow(s, d, H, from);
+      if (w) { days.push({ d: d, w: w }); periods.push({ d: d, w: w, full: true }); continue; }
+      var w2 = goodWindow(s, d, shortRule, from);
+      if (w2) periods.push({ d: d, w: w2, full: false });
+    }
+    function periodLine(x) {
+      var dy = model.days[x.d], mid = Math.round((x.w.start + x.w.end) / 2), ft = surfFt(s, model.spots[s.id][x.d].hour(mid));
+      return '<span class="run-day period' + (x.full ? " full" : "") + '"><b>' + esc(dy.dow === "Today" ? "Today" : dy.dow) + "</b> " + esc(clock(x.w.start) + "–" + clock(x.w.end + 1)) + " · " + esc(ftRange(ft)) + " · " +
+        (x.w.allOff ? '<b class="off">offshore</b>' : '<b class="off">offshore</b> or light') + " " + x.w.wind + " kts" + (x.full ? "" : ' <span class="short">· ' + (x.w.len < H.minHours ? "only " + x.w.len + (x.w.len === 1 ? " hour" : " hours") : "small swell") + "</span>") + "</span>";
+    }
+    /* No offshore window at all: still point at the best-scoring slot */
     var bet = null;
-    if (!days.length) for (var bd = 0; bd < Math.min(H.daysAhead, model.days.length); bd++) slotsFor(s.id, bd).forEach(function (x) {
+    if (!periods.length) for (var bd = 0; bd < Math.min(H.daysAhead, model.days.length); bd++) slotsFor(s.id, bd).forEach(function (x) {
       if (x.score === null || (bd === 0 && model.days[0].dow === "Today" && x.hour <= nowHr)) return;
       if (!bet || x.score > bet.x.score) bet = { d: bd, x: x };
     });
     var betWhen = bet ? (model.days[bet.d].dow === "Today" ? "today" : model.days[bet.d].dow) + " " + clock(bet.x.hour) : "";
-    var headRight = days.length ? days.length + " good " + (days.length === 1 ? "session" : "sessions") + " in the next " + (H.daysAhead === 1 ? "day" : H.daysAhead + " days") : "next " + (H.daysAhead === 1 ? "day" : H.daysAhead + " days");
-    el.innerHTML = '<button type="button" class="run" data-home="' + s.id + '"><span class="run-head"><b>' + esc(s.name) + "</b><span>" + esc(headRight) + "</span></span>" + goAlertHTML(s) +
-      (days.length ? days.map(function (x) { var dy = model.days[x.d]; return '<span class="run-day">' + esc(dy.dow + ": " + (x.w.allOff ? "offshore " : "offshore or light ") + clock(x.w.start) + "–" + clock(x.w.end + 1) + " · " + x.w.swell.toFixed(1) + " m · " + x.w.wind + " kts") + "</span>"; }).join("")
-        : (bet ? '<span class="run-day" style="color:var(--fg)">Best bet: <b>' + esc(betWhen) + "</b> · " + esc(ftRange(bet.x.ft)) + " · " + esc({ offshore: "offshore", onshore: "onshore", cross: "cross-shore", light: "light wind", unknown: "" }[bet.x.kind] || "") + (bet.x.c.ws !== null ? " " + Math.round(bet.x.c.ws) + " kts" : "") + " · score " + bet.x.score + "</span>" : "") +
-          '<span class="run-day">Not quite a full session by your rules (' + H.minSwell + " m swell and " + H.minHours + "+ hours offshore, " + clock(H.startHour) + "–" + clock(H.endHour) + ").</span>") + measuredNowHTML(s) + "</button>" + tideNowHTML(s);
+    var span = H.daysAhead === 1 ? "day" : H.daysAhead + " days";
+    var headRight = days.length ? days.length + " good " + (days.length === 1 ? "session" : "sessions") + " in the next " + span : "next " + span;
+    el.innerHTML = '<button type="button" class="run" data-home="' + s.id + '"><span class="run-head"><b>' + esc(s.name) + '</b><span class="' + (days.length ? "good" : "") + '">' + esc(headRight) + "</span></span>" + goAlertHTML(s) +
+      (periods.length ? '<span class="label" style="margin-top:4px">Good periods coming up</span>' + periods.map(periodLine).join("") +
+          (days.length < periods.length ? '<span class="run-day">Ones marked small or short are just under your rules (' + H.minSwell + " m swell, " + H.minHours + "+ hours offshore).</span>" : "")
+        : (bet ? '<span class="run-day" style="color:var(--fg)">No offshore windows yet. Best bet: <b>' + esc(betWhen) + "</b> · " + esc(ftRange(bet.x.ft)) + " · " + esc({ offshore: "offshore", onshore: "onshore", cross: "cross-shore", light: "light wind", unknown: "" }[bet.x.kind] || "") + (bet.x.c.ws !== null ? " " + Math.round(bet.x.c.ws) + " kts" : "") + "</span>" : "")) +
+      measuredNowHTML(s) + "</button>" + tideNowHTML(s);
   }
 
   function renderRuns() {
