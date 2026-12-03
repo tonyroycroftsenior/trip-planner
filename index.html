@@ -478,14 +478,14 @@ footer a { color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 79 · Surf size refit (21 Nov)</span>
+    <span>App version 80 · Live dials</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 79;
+  var APP_VERSION = 80;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -1311,6 +1311,15 @@ footer a { color: var(--accent); }
     var isTauranga = s.region === "Mount Maunganui";
     /* The Right now card (harbour-style wind and tide gauges) is only for the Mount spots */
     if (!isTauranga) { el.innerHTML = ""; el.hidden = true; return; }
+    /* Use the measured harbour readings (Tug Berth wind, A-Beacon waves) when the latest is under 45 minutes old;
+       each part falls back to the forecast on its own if its reading is missing */
+    var lr = harbourRows(45), L = lr.length ? lr[0].r : null;
+    var liveWind = !!(L && L.tug_wind !== null && L.tug_dir !== null), liveWave = !!(L && L.wave_sig !== null);
+    var liveWhen = L ? hm12(L.t.slice(11, 16)) : "";
+    c = Object.assign({}, c);
+    if (liveWind) { c.ws = L.tug_wind; c.wdir = L.tug_dir; c.gust = L.tug_gust; }
+    if (L && L.water !== null && L.water !== undefined) c.sst = L.water;
+    if (L && L.air !== null && L.air !== undefined) c.air = L.air;
     var kind = windKind(s, c);
     var wcol = kind === "offshore" ? "var(--wind-off)" : kind === "onshore" ? "var(--wind-on)" : "var(--wind-other)";
     /* map with wind badge and arrow */
@@ -1328,16 +1337,17 @@ footer a { color: var(--accent); }
     var badgeLeft = "calc(50% + " + Math.round(bx - W / 2) + "px)", badgeTop = "calc(50% + " + Math.round(by - H / 2) + "px)";
     var kindWord = { offshore: "Offshore", onshore: "Onshore", cross: "Cross-shore", light: "Light" }[kind] || "";
     var map = '<div class="now-map"><div class="tiles" style="left:50%;top:50%;width:' + W + "px;height:" + H + 'px;transform:translate(-50%,-50%)">' + pj.tiles + "</div>" + overlay +
-      '<div class="wind-tag"><b>' + esc(s.name) + '</b><span style="color:' + wcol + ';font-weight:600">' + esc(kindWord) + "</span> · " + esc(clock(nowH)) + "</div>" +
+      '<div class="wind-tag"><b>' + esc(s.name) + '</b><span style="color:' + wcol + ';font-weight:600">' + esc(kindWord) + "</span> · " + esc(liveWind ? "live " + liveWhen : clock(nowH)) + "</div>" +
       '<div class="wind-badge tap" role="button" tabindex="0" data-sheet="wind" data-sid="' + s.id + '" style="left:' + badgeLeft + ";top:" + badgeTop + ";--wb:" + wcol + '"><span class="dir">' + esc(compass(c.wdir)) + '</span><span class="spd">' + Math.round(c.ws) + "/" + (c.gust !== null ? Math.round(c.gust) : "–") + '</span><span class="deg">' + Math.round(c.wdir) + "° · kts</span></div>" +
       '<span class="attr">© OpenStreetMap</span></div>';
     /* gauges */
-    var hs = c.wh !== null ? c.wh : c.sh, per = c.sp !== null ? c.sp : c.wp;
+    var hs = c.wh !== null ? c.wh : c.sh, per = c.sp !== null ? c.sp : c.wp, big = hs === null ? null : hs * 1.8;
+    if (liveWave) { hs = L.wave_sig; big = L.wave_max !== null ? L.wave_max : hs * 1.8; if (L.wave_per !== null) per = L.wave_per; }
     var G = ["var(--score-good)", "var(--score-good)", "var(--score-ok)", "var(--score-ok)", "var(--score-bad)", "var(--score-bad)"];
     var P = ["var(--score-bad)", "var(--score-ok)", "var(--score-good)", "var(--score-good)", "var(--score-good)", "var(--score-ok)"];
     var gauges = '<div class="gauges tap" role="button" tabindex="0" data-sheet="waves" data-sid="' + s.id + '">' +
       arcGauge(hs, 0, 4, G, hs === null ? "–" : hs.toFixed(1), "METRES", "Wave height") +
-      arcGauge(hs === null ? null : hs * 1.8, 0, 7, G, hs === null ? "–" : (hs * 1.8).toFixed(1), "METRES", "Biggest waves") +
+      arcGauge(big, 0, 7, G, big === null ? "–" : big.toFixed(1), "METRES", "Biggest waves") +
       arcGauge(per, 4, 16, P, per === null ? "–" : per.toFixed(1), "SECONDS", "Period") + "</div>";
     /* tide: current state and next two turns */
     var tides = dd.tides.concat(model.spots[s.id][1] ? model.spots[s.id][1].tides : []);
@@ -1363,9 +1373,9 @@ footer a { color: var(--accent); }
       (useLinz ? '<div class="hint" style="font-size:11px">LINZ · ' + esc(dd.tidePort) + "</div>" : "") + "</div></div></div>";
     var sunBox = '<div class="sun-box"><div class="row">☀︎ Sunrise <b style="float:right">' + esc(hhmm(dd.wx.sunrise)) + '</b></div><div class="row">☾ Sunset <b style="float:right">' + esc(hhmm(dd.wx.sunset)) + "</b></div>" +
       '<div class="row">Water <b style="float:right">' + (c.sst !== null && c.sst !== undefined ? c.sst.toFixed(1) + "°C" : "–") + '</b></div><div class="row">Air <b style="float:right">' + (c.air !== null && c.air !== undefined ? c.air.toFixed(1) + "°C" : "–") + "</b></div></div>";
-    el.innerHTML = '<div class="now-title"><h3>Right now' + (isTauranga ? " · Tauranga" : "") + '</h3><span class="label">' + esc(clock(nowH)) + " · model forecast</span></div>" + liveLineHTML() + map + gauges +
+    el.innerHTML = '<div class="now-title"><h3>Right now' + (isTauranga ? " · Tauranga" : "") + '</h3><span class="label">' + esc(liveWind && liveWave ? "live " + liveWhen + " · measured" : liveWind || liveWave ? "live " + liveWhen + " · " + (liveWind ? "wind" : "waves") + " measured, " + (liveWind ? "waves" : "wind") + " forecast" : clock(nowH) + " · model forecast") + "</span></div>" + liveLineHTML() + map + gauges +
       '<div class="now-bottom">' + tideBox + sunBox + "</div>" +
-      '<div class="now-foot">Tap the wind or the wave dials for the next 6 to 36 hours. The dials are the Open-Meteo forecast for this hour, not a live reading. Wave height is the significant height out at sea; biggest waves are about 1.8× that. Tide times and heights are LINZ official predictions for the nearest standard port, heights above chart datum like a tide table.' +
+      '<div class="now-foot">Tap the wind or the wave dials for the next 6 to 36 hours. When there is a harbour reading from the last 45 minutes, the wind badge and dials show it: wind measured at Tug Berth, waves at the A-Beacon buoy (significant height, biggest wave and period). Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ official predictions for the nearest standard port, heights above chart datum like a tide table.' +
       (isTauranga ? ' The Live line and the 3-hour history are measured: they are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions ↗</a> page every few minutes.' : "") + "</div>";
   }
 
