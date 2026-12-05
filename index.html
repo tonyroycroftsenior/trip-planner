@@ -559,14 +559,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 86 · Green go banner, good periods</span>
+    <span>App version 87 · Works offline</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 86;
+  var APP_VERSION = 87;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -575,6 +575,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
       if (m && +m[1] > APP_VERSION) location.replace(location.pathname + "?v=" + m[1]);
     }).catch(function () {});
   })();
+  /* Offline: sw.js keeps the app itself on the phone so it opens with no signal */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
   var TZ = "Pacific/Auckland";
   var NDAYS = 14;
   var SLOT_HOURS = [6, 9, 12, 15, 18];
@@ -1269,7 +1273,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   /* ---- Live harbour readings. The Port of Tauranga only publishes these as text on a picture, so a GitHub
      Action (harbour-log.yml) reads the numbers off it every few minutes and keeps the last 24 hours in
      harbour.json on the harbour-data branch. Shown for the Mount spots only. ---- */
-  var harbour = null, harbourAt = 0;
+  var harbour = null, harbourAt = 0, HARBOUR_KEY = "surf-trip-harbour-v1";
   var HARBOUR_URL = (function () {
     var m = /^([^.]+)\.github\.io$/.exec(location.hostname), repo = location.pathname.split("/")[1];
     return "https://raw.githubusercontent.com/" + (m ? m[1] : "tonyroycroftsenior") + "/" + (m && repo ? repo : "trip-planner") + "/harbour-data/harbour.json";
@@ -1279,8 +1283,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     harbourAt = Date.now();
     return fetch(HARBOUR_URL + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.readings && j.readings.length) { harbour = j; return true; } return false; })
-      .catch(function () { return false; });
+      .then(function (j) { if (j && j.readings && j.readings.length) { harbour = j; store(HARBOUR_KEY, { readings: j.readings.slice(-80) }); return true; } return false; })
+      .catch(function () {
+        /* Offline: fall back to the last readings saved on this phone */
+        if (!harbour) { var saved = load(HARBOUR_KEY); if (saved && saved.readings) { harbour = saved; return true; } }
+        return false;
+      });
   }
   function nzNowMin() {
     var n = new Date();
@@ -2384,8 +2392,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     linzReady.then(once, once);
     setTimeout(once, 8000);   /* tide files slow: carry on, the model tides fill in */
   }
+  function savedWhen(c) {
+    if (!c || !c.fetchedAt) return "earlier";
+    return new Date(c.fetchedAt).toLocaleString("en-NZ", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "2-digit" });
+  }
+  window.addEventListener("online", function () { loadForecast(true); });
   function loadForecastInner(force) {
     var cached = load(CACHE_KEY);
+    /* No signal: show the saved forecast straight away instead of waiting for fetches to time out */
+    if (navigator.onLine === false && cached) {
+      try { model = buildModel(cached); renderAll(true); document.getElementById("fresh").textContent = "Offline · showing the forecast saved " + savedWhen(cached); return; } catch (e) {}
+    }
     if (!force && cached && Date.now() - cached.fetchedAt < CACHE_MAX_AGE) {
       try { model = buildModel(cached); setFresh(); renderAll(true); return; } catch (e) {}
     }
@@ -2413,7 +2430,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
       document.getElementById("fresh").textContent = "Couldn't load the latest forecast";
       if (cached) {
         try { model = buildModel(cached); setFresh(); renderAll(true); } catch (e) {}
-        showError("Couldn't fetch a new forecast, so this is the last one saved. Check your connection and tap Refresh forecast. (" + err.message + ")");
+        if (navigator.onLine === false) { document.getElementById("fresh").textContent = "Offline · showing the forecast saved " + savedWhen(cached); }
+        else showError("Couldn't fetch a new forecast, so this is the last one saved. Check your connection and tap Refresh forecast. (" + err.message + ")");
       } else {
         document.getElementById("best").innerHTML = "";
         document.getElementById("fresh").textContent = "No forecast loaded";
