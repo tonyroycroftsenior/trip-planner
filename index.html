@@ -563,14 +563,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 88 · Tidier Right now card</span>
+    <span>App version 89 · Hawke's Bay and Shipwreck Bay</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 88;
+  var APP_VERSION = 89;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -601,10 +601,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     wairoa: { label: "MetService · Wairoa", url: "https://www.metservice.com/rural/regions/hawkes-bay/locations/wairoa/7-days" },
     ohope: { label: "MetService · Ōhope", url: "https://www.metservice.com/towns-cities/regions/bay-of-plenty/locations/ohope/7-days" },
     newplymouth: { label: "MetService · New Plymouth", url: "https://www.metservice.com/towns-cities/regions/taranaki/locations/new-plymouth/7-days" },
+    hastings: { label: "MetService · Hastings", url: "https://www.metservice.com/towns-cities/regions/hawkes-bay/locations/hastings/7-days" },
+    kaitaia: { label: "MetService · Kaitaia", url: "https://www.metservice.com/towns-cities/regions/northland/locations/kaitaia/7-days" },
     index: { label: "MetService towns", url: "https://www.metservice.com/towns-cities" }
   };
 
-  var REGIONS = ["Mount Maunganui", "Ohope", "Coromandel", "Raglan", "Taranaki", "Gisborne", "East Cape", "Mahia"];
+  var REGIONS = ["Mount Maunganui", "Ohope", "Coromandel", "Raglan", "Taranaki", "Gisborne", "East Cape", "Mahia", "Hawke's Bay", "Northland"];
 
   /* offshore = wind direction (from) that blows offshore; swell = best swell direction (from); width = how wide a swell window it takes;
      lo/hi = swell height range in metres it handles well; tide = any|low|mid|high; rising = prefers a rising tide; drive = hours from Mount */
@@ -630,7 +632,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     { id: "kaiaua", name: "Kaiaua Bay", region: "East Cape", lat: -38.310, lon: 178.330, offshore: 315, swell: 170, width: 55, lo: 0.8, hi: 2.8, tide: "any", rising: false, drive: 5.0, ms: "gisborne" , sm: "https://www.swellmap.com/surfing/new-zealand/kaiaua", smName: "Kaiaua", exp: 0.9, sf: "https://www.surf-forecast.com/breaks/Kaiaua-Bay/forecasts/latest/six_day", sfName: "Kaiaua Bay", port: "Gisborne" },
     { id: "mahanga", name: "Mahanga", region: "Mahia", lat: -39.030, lon: 177.970, offshore: 270, swell: 90, width: 50, lo: 0.8, hi: 2.5, tide: "any", rising: false, drive: 5.6, ms: "wairoa" , sm: "https://www.swellmap.com/surf-forecasts/new-zealand/mahanga-beach", smName: "Mahanga Beach", exp: 1.0, port: "Gisborne" },
     { id: "opoutama", name: "Opoutama", region: "Mahia", lat: -39.070, lon: 177.860, offshore: 45, swell: 180, width: 45, lo: 0.7, hi: 2.2, tide: "any", rising: false, drive: 5.5, ms: "wairoa", exp: 0.7, sf: "https://www.surf-forecast.com/breaks/Opoutama-Beach", sfName: "Opoutama Beach", port: "Gisborne" },
-    { id: "blacks", name: "Blacks Reef", region: "Mahia", lat: -39.070, lon: 177.800, offshore: 22, swell: 157, width: 40, lo: 1.0, hi: 3.0, tide: "mid", rising: true, drive: 5.5, ms: "wairoa" , sm: "https://www.swellmap.com/surf-forecasts/new-zealand/blacks", smName: "Blacks", exp: 0.85, sf: "https://www.surf-forecast.com/breaks/Blacks-Reef", sfName: "Blacks Reef", port: "Gisborne" }
+    { id: "blacks", name: "Blacks Reef", region: "Mahia", lat: -39.070, lon: 177.800, offshore: 22, swell: 157, width: 40, lo: 1.0, hi: 3.0, tide: "mid", rising: true, drive: 5.5, ms: "wairoa" , sm: "https://www.swellmap.com/surf-forecasts/new-zealand/blacks", smName: "Blacks", exp: 0.85, sf: "https://www.surf-forecast.com/breaks/Blacks-Reef", sfName: "Blacks Reef", port: "Gisborne" },
+    { id: "oceanbeach", name: "Ocean Beach", region: "Hawke's Bay", lat: -39.770, lon: 177.010, offshore: 270, swell: 135, width: 50, lo: 0.7, hi: 2.5, tide: "mid", rising: true, drive: 4.4, ms: "hastings", exp: 1.0, sf: "https://www.surf-forecast.com/breaks/Ocean-Beach_1", sfName: "Ocean Beach", port: "Napier" },
+    { id: "waimarama", name: "Waimarama", region: "Hawke's Bay", lat: -39.830, lon: 177.000, offshore: 225, swell: 100, width: 50, lo: 0.7, hi: 2.5, tide: "mid", rising: true, drive: 4.5, ms: "hastings", exp: 1.0, sf: "https://www.surf-forecast.com/breaks/Waimarama", sfName: "Waimarama", port: "Napier" },
+    { id: "shipwreck", name: "Shipwreck Bay", region: "Northland", lat: -35.180, lon: 173.110, offshore: 157, swell: 225, width: 45, lo: 1.0, hi: 3.5, tide: "any", rising: false, drive: 7.0, ms: "kaitaia", exp: 0.8, sl: "https://www.surfline.com/surf-report/shipwreck-bay/5842041f4e65fad6a7708d80", slName: "Shipwreck Bay", sf: "https://www.surf-forecast.com/breaks/Shipwreck-Bay-Pines", sfName: "Shipwreck Bay" }
   ];
 
   /* Starting points. Drive times from Mount Maunganui use the hand-set value for each spot; from anywhere else they are estimated from distance. */
@@ -1105,7 +1110,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   function upgradeCfg(c) {
     c = c || {};
     if (!c.trips && !c.home && c.minSwell !== undefined) c = { trips: c };
-    return { trips: Object.assign({}, ALERT_DEFAULTS.trips, c.trips || {}), home: Object.assign({}, ALERT_DEFAULTS.home, c.home || {}) };
+    var t = Object.assign({}, ALERT_DEFAULTS.trips, c.trips || {});
+    /* Regions added later (Hawke's Bay, Northland): switch them on for anyone who had every older region on */
+    var OLD = ["Mount Maunganui", "Ohope", "Coromandel", "Raglan", "Taranaki", "Gisborne", "East Cape", "Mahia"];
+    if (t.regions && OLD.every(function (r) { return t.regions.indexOf(r) >= 0; })) REGIONS.forEach(function (r) { if (t.regions.indexOf(r) < 0) t.regions = t.regions.concat(r); });
+    return { trips: t, home: Object.assign({}, ALERT_DEFAULTS.home, c.home || {}) };
   }
   var alertCfg = upgradeCfg(load(ALERT_KEY) || load("surf-trip-alerts-v1"));
   var alertRepoCfg = null;

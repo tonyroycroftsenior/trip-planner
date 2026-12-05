@@ -7,7 +7,7 @@
     "countLightWind": true,
     "startHour": 5,
     "endHour": 20,
-    "regions": ["Mount Maunganui", "Ohope", "Coromandel", "Raglan", "Taranaki", "Gisborne", "East Cape", "Mahia"]
+    "regions": ["Mount Maunganui", "Ohope", "Coromandel", "Raglan", "Taranaki", "Gisborne", "East Cape", "Mahia", "Hawke's Bay", "Northland"]
   },
   "home": {
     "enabled": true,
