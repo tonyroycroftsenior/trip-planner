@@ -523,13 +523,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <p>Shown separately and doesn't change the ranking. Half comes from how much rain is forecast, a fifth from the chance of rain, and the rest from temperature (18–26°C is ideal). Showers, rain and thunder then pull the score down even when little rain is forecast.</p>
 
     <h3>Colours</h3>
-    <p><b style="color:var(--score-good)">Green</b> is 80 and up, <b style="color:var(--score-ok)">orange</b> is 60 to 79, and <b style="color:var(--score-bad)">red</b> is under 60. Wind arrows use the same colours: green offshore, orange cross-shore or light, red onshore.</p>
+    <p><b style="color:var(--score-good)">Green</b> is 80 and up, <b style="color:var(--score-ok)">yellow</b> is 60 to 79, and <b style="color:var(--score-bad)">red</b> is under 60. Wind arrows use the same colours: green offshore, yellow cross-shore or light, red onshore.</p>
 
     <h3>Surf height in feet</h3>
     <p>An estimate of the breaking wave height. It combines the swell and the local wind waves, allows for wave period (short period waves break smaller) and for how directly each one hits the beach, then adjusts for how exposed the spot is. It's calibrated against Surfline at Tay Street. If a spot reads too big or small, change Wave size adjust under Adjust this spot.</p>
 
     <h3>Which board</h3>
     <p>Only shown for Matakana Island: longboard for 0.4–0.8 m waves, shortboard from 0.8 m up. Its live alert also needs offshore wind and a mid to low tide. Other spots don't suggest a board.</p>
+
+    <h3>Right now card (Home)</h3>
+    <p>Tap the <b>wind dial</b> or the <b>wave boxes</b> to see the next 6 to 36 hours and past readings: the last 3 hours, today, yesterday or any earlier day from about the last 6 weeks, as a chart and a table.</p>
+    <p>For the Mount spots (Tay Street, Papamoa, Matakana Island), when there's a harbour reading from the last 45 minutes the dial and boxes show it: wind measured at Tug Berth, and waves at the A-Beacon buoy (significant height, biggest wave and period). These are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions</a> page every few minutes, about 4am to 11pm. Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ's official predictions for the nearest standard port, heights above chart datum like a tide table.</p>
 
     <h3>Wind words</h3>
     <p><b>Offshore</b> means the wind is within 40° of the spot's offshore direction. <b>Onshore</b> means it's blowing in from the sea side. Anything between is <b>cross-shore</b>, and 5 kts or less is <b>light</b>.</p>
@@ -559,14 +563,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 87 · Works offline</span>
+    <span>App version 88 · Tidier Right now card</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 87;
+  var APP_VERSION = 88;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -1310,7 +1314,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     if (r.water !== null && r.water !== undefined) bits.push("water " + r.water.toFixed(1) + "°");
     var when = (r.t.slice(0, 10) !== new Date().toLocaleDateString("en-CA", { timeZone: TZ }) ? "yesterday " : "") + hm12(r.t.slice(11, 16));
     return '<div class="live-line' + (fresh ? "" : " stale") + '"><span class="dot"></span><span><b>' + (fresh ? "Live " : "Last live reading ") + esc(when) + "</b> · " + esc(bits.join(" · ")) +
-      ' <span class="hint">· measured at Tug Berth and the A-Beacon buoy · tap the wind dial or wave boxes for past readings</span></span></div>';
+      ' <span class="hint">· Tug Berth and A-Beacon buoy</span></span></div>';
   }
   /* The last 3 hours of measured readings, for the top of the wind and wave sheets */
   /* Past readings: history/<day>.json on the harbour-data branch holds every reading for that New Zealand day
@@ -1528,9 +1532,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     var sunBox = '<div class="sun-box"><div class="row">☀︎ Sunrise <b style="float:right">' + esc(hhmm(dd.wx.sunrise)) + '</b></div><div class="row">☾ Sunset <b style="float:right">' + esc(hhmm(dd.wx.sunset)) + "</b></div>" +
       '<div class="row">Water <b style="float:right">' + (c.sst !== null && c.sst !== undefined ? c.sst.toFixed(1) + "°C" : "–") + '</b></div><div class="row">Air <b style="float:right">' + (c.air !== null && c.air !== undefined ? c.air.toFixed(1) + "°C" : "–") + "</b></div></div>";
     el.innerHTML = '<div class="now-title"><h3>Right now' + (isTauranga ? " · Tauranga" : "") + '</h3><span class="label">' + esc(liveWind && liveWave ? "live " + liveWhen + " · measured" : liveWind || liveWave ? "live " + liveWhen + " · " + (liveWind ? "wind" : "waves") + " measured, " + (liveWind ? "waves" : "wind") + " forecast" : clock(nowH) + " · model forecast") + "</span></div>" + liveLineHTML() + dial + gauges +
-      '<div class="now-bottom">' + tideBox + sunBox + "</div>" +
-      '<div class="now-foot">Tap the wind dial or the wave boxes for the next 6 to 36 hours and for past readings. When there is a harbour reading from the last 45 minutes, they show it: wind measured at Tug Berth, waves at the A-Beacon buoy (significant height, biggest wave and period). Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ official predictions for the nearest standard port, heights above chart datum like a tide table.' +
-      (isTauranga ? ' The Live line and the past readings are measured: they are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions ↗</a> page every few minutes.' : "") + "</div>";
+      '<div class="now-bottom">' + tideBox + sunBox + "</div>";
   }
 
   /* ---- Detail sheets for the Right now card ---- */
@@ -1594,7 +1596,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
       var k0 = windKind(s, c), kcol = k0 === "offshore" ? "var(--wind-off)" : k0 === "onshore" ? "var(--wind-on)" : "var(--wind-other)";
       body = liveBoxHTML("wind", s) + '<div class="sbox"><div class="shead"><div><div class="label">Wind forecast · this hour</div><b style="font-family:var(--font-display);font-size:18px">' + esc(nowLab) + "</b></div></div>" +
         '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + (c.ws === null ? "–" : Math.round(c.ws)) + "<small>kts wind</small></span><span class=\"v\">" + (c.gust === null ? "–" : Math.round(c.gust)) + "<small>kts gusts</small></span><span class=\"v\" style=\"font-size:15px\">" + esc(dirTxt(c.wdir)) + '<small style="color:' + kcol + ';font-weight:600">' + esc({ offshore: "offshore", onshore: "onshore", cross: "cross-shore", light: "light" }[k0] || "") + "</small></span></div>" +
-        '<div class="slegend"><span><i style="border-color:var(--fg)"></i>Wind</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Gusts</span><span>Arrows: green offshore, orange cross-shore or light, red onshore</span></div>' +
+        '<div class="slegend"><span><i style="border-color:var(--fg)"></i>Wind</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Gusts</span><span>Arrows: green offshore, yellow cross-shore or light, red onshore./span></div>' +
         lineChart([{ v: ws, t: tt2, col: "var(--fg)", fill: true }, { v: gs, t: tt2, col: "var(--fair)", dash: "7 4" }], n, "Wind (kts)", 10, arrows) +
         '<div class="shead"><span class="label">Next</span>' + btns + "</div>" +
         (gs[pk2] !== null ? '<div style="font-weight:600;color:var(--fair)">Strongest gusts ' + Math.round(gs[pk2]) + " kts at " + esc(clock(rows[pk2].h24)) + (rows[pk2].d !== c.d ? " " + esc(model.days[rows[pk2].d].wk) : "") + " · from " + esc(dirTxt(rows[pk2].wdir)) + "</div>" : "") +
@@ -1605,7 +1607,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
           var k = windKind(s, r), col = k === "offshore" ? "var(--wind-off)" : k === "onshore" ? "var(--wind-on)" : "var(--wind-other)";
           return "<tr><td>" + esc((r.d !== c.d ? model.days[r.d].wk + " " : "") + clock(r.h24)) + '</td><td style="font-weight:600;color:' + col + '">' + Math.round(r.ws) + "/" + (r.gust !== null ? Math.round(r.gust) : "–") + "</td><td>" + arrowIcon(r.wdir, col) + " " + esc(compass(r.wdir) + " " + Math.round(r.wdir) + "°") + '</td><td style="color:' + col + '">' + esc({ offshore: "offshore", onshore: "onshore", cross: "cross", light: "light" }[k] || "") + "</td></tr>";
         }).join("") +
-        "</tbody></table></div><p class=\"hint\">Knots. Colours: green offshore, orange cross-shore or light, red onshore.</p></div>";
+        "</tbody></table></div><p class=\"hint\">Knots. Colours: green offshore, yellow cross-shore or light, red onshore.</p></div>";
     }
     document.getElementById("sheet-body").innerHTML = body;
   }
