@@ -3,8 +3,10 @@ name: Harbour readings
 # Reads the live wind and wave numbers off the Port of Tauranga harbour conditions picture every three
 # minutes and keeps the last 24 hours in harbour.json on the harbour-data branch, where the app loads it.
 # Every reading is also kept by day in history/ (about 45 days) so the app can show past days.
-# GitHub's own schedule is too patchy for every-few-minutes runs, so each run starts about once an hour
-# and keeps reading for close to an hour. The branch is rewritten as a single commit each time.
+# GitHub's own schedule is patchy (hourly runs often start hours late or not at all), so each run keeps
+# reading for up to about 5h45m, stops at 11pm New Zealand time, and before it ends starts the next run
+# itself. The hourly schedule only matters to get the first run of the morning going.
+# The branch is rewritten as a single commit each time.
 
 on:
   schedule:
@@ -13,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write     # lets a run start the next one
 
 concurrency:
   group: harbour-log
@@ -21,21 +24,22 @@ concurrency:
 jobs:
   log:
     runs-on: ubuntu-latest
-    timeout-minutes: 62
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github/scripts
           sparse-checkout-cone-mode: false
-      - name: Read the picture every 3 minutes for about an hour
+      - name: Read the picture every 3 minutes until about 11pm (up to 5h45m per run)
         run: |
           python3 -c "import PIL, numpy" 2>/dev/null || pip install --quiet --break-system-packages pillow numpy || pip install --quiet pillow numpy
           mkdir data && cd data
           REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git init -q -b harbour-data
-          END=$(( $(date +%s) + 57*60 ))
+          END=$(( $(date +%s) + 345*60 ))
           LAST=""
-          while [ "$(date +%s)" -lt "$END" ]; do
+          nzhour() { TZ=Pacific/Auckland date +%-H; }
+          while [ "$(date +%s)" -lt "$END" ] && [ "$(nzhour)" -ge 4 ] && [ "$(nzhour)" -lt 23 ]; do
             START=$(date +%s)
             if git fetch -q --depth 1 "$REMOTE" harbour-data 2>/dev/null; then
               git show FETCH_HEAD:harbour.json > harbour.json 2>/dev/null || rm -f harbour.json
@@ -58,3 +62,13 @@ jobs:
             WAIT=$(( 180 - ($(date +%s) - START) ))
             [ "$WAIT" -gt 0 ] && sleep "$WAIT"
           done
+      - name: Start the next run (daytime only)
+        if: always()
+        run: |
+          H=$(TZ=Pacific/Auckland date +%-H)
+          if [ "$H" -ge 4 ] && [ "$H" -lt 23 ]; then
+            curl -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/harbour-log.yml/dispatches" -d '{"ref":"main"}' && echo "next run started"
+          else
+            echo "night time, the morning schedule will start it again"
+          fi
