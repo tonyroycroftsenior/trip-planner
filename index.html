@@ -532,8 +532,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <p>Only shown for Matakana Island: longboard for 0.4–0.8 m waves, shortboard from 0.8 m up. Its live alert also needs offshore wind and a mid to low tide. Other spots don't suggest a board.</p>
 
     <h3>Right now card (Home)</h3>
-    <p>Tap the <b>wind dial</b> or the <b>wave boxes</b> to see the next 6 to 36 hours and past readings: the last 3 hours, today, yesterday or any earlier day from about the last 6 weeks, as a chart and a table.</p>
-    <p>For the Mount spots (Tay Street, Papamoa, Matakana Island), when there's a harbour reading from the last 45 minutes the dial and boxes show it: wind measured at Tug Berth, and waves at the A-Beacon buoy (significant height, biggest wave and period). These are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions</a> page every few minutes, about 4am to 11pm. Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ's official predictions for the nearest standard port, heights above chart datum like a tide table.</p>
+    <p>Tap the <b>wind dial</b> or the <b>wave boxes</b> to see the next 6 to 36 hours and past readings: the last 3 or 12 hours, today, yesterday or any earlier day from about the last 6 weeks, as a chart and a table.</p>
+    <p>For the Mount spots (Tay Street, Papamoa, Matakana Island), when there's a harbour reading from the last 45 minutes the dial and boxes show it: wind measured at Tug Berth, and waves at the A-Beacon buoy (significant height, biggest wave and period). These are read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener">Port of Tauranga harbour conditions</a> page every few minutes, around the clock. Otherwise, such as overnight, they show the Open-Meteo forecast for this hour, with biggest waves estimated at about 1.8× the wave height. Tide times and heights are LINZ's official predictions for the nearest standard port, heights above chart datum like a tide table.</p>
 
     <h3>Wind words</h3>
     <p><b>Offshore</b> means the wind is within 40° of the spot's offshore direction. <b>Onshore</b> means it's blowing in from the sea side. Anything between is <b>cross-shore</b>, and 5 kts or less is <b>light</b>.</p>
@@ -548,7 +548,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <p>Each spot's offshore direction, best swell, size range and best tide started from surf guides. Change them under Adjust this spot if they don't match what you know. Drive times from Mount Maunganui are set for each spot. From other places they're rough estimates from distance.</p>
 
     <h3>Credits</h3>
-    <p>For the Mount spots, the Live line, the wind dial, the wave boxes and the past readings (last 3 hours, today, or any day from about the last 6 weeks) on the Home tab are real measurements, not forecasts: the wave buoy at A-Beacon and the wind at Tug Berth, read off the Port of Tauranga harbour conditions page every few minutes between about 4am and 11pm. If a number on the page can't be read clearly it is left blank rather than guessed.</p>
+    <p>For the Mount spots, the Live line, the wind dial, the wave boxes and the past readings (last 3 or 12 hours, today, or any day from about the last 6 weeks) on the Home tab are real measurements, not forecasts: the wave buoy at A-Beacon and the wind at Tug Berth, read off the Port of Tauranga harbour conditions page every few minutes, around the clock. If a number on the page can't be read clearly it is left blank rather than guessed.</p>
     <p>Forecast data by Open-Meteo. Map data © OpenStreetMap contributors. Swellmap, Surfline, Surf-forecast, Windy and MetService links open their own sites; Days Offshore isn't connected to them.</p>
   </section>
 
@@ -563,14 +563,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     <span class="brand-foot"><img src="logo.svg" alt=""><b>Days Offshore</b> · plan your days off around the swell</span>
     <span>Forecast data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (swell, wind, tide and weather models). Tide predictions from LINZ (Toitū Te Whenua), nearest standard port.</span>
     <span>Spot settings are starting estimates from surf guides; adjust them under each spot. Drive times from places other than Mount Maunganui are rough estimates from distance.</span>
-    <span>App version 89 · Hawke's Bay and Shipwreck Bay</span>
+    <span>App version 90 · Live readings around the clock, last 12 hours</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = 89;
+  var APP_VERSION = 90;
   /* Phones keep old copies of the page. Check for a newer published version and load it. */
   (function checkForUpdate() {
     if (!window.fetch || location.protocol === "file:") return;
@@ -1373,25 +1373,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     loadHistIndex();
     var rows, title;
     if (!day) { rows = harbourRows(180).map(function (x) { return x.r; }); title = "Measured · last 3 hours"; }
+    else if (day === "12h") { rows = harbourRows(720).map(function (x) { return x.r; }); title = "Measured · last 12 hours"; }
     else if (day === nzDay(0) && harbour) { rows = harbour.readings.filter(function (r) { return r.t.slice(0, 10) === day; }).slice().reverse(); if (histCache[day] && histCache[day].length > rows.length) rows = histCache[day].slice().reverse(); else if (!histCache[day]) loadHistDay(day); title = "Measured · today"; }
     else { if (!histCache[day]) loadHistDay(day); rows = (histCache[day] || []).slice().reverse(); title = "Measured · " + dayName(day); }
+    var isDay = !!day && day !== "12h";
     rows = rows.filter(function (r) { return waves ? r.wave_sig !== null || r.wave_max !== null : r.tug_wind !== null; });
     var days = (histDays || []).slice().reverse(), today = nzDay(0), yest = nzDay(-1);
     var older = days.filter(function (d) { return d !== today && d !== yest; });
     function hb(val, lab) { return '<button type="button" data-hist="' + val + '" aria-pressed="' + ((day || "") === val) + '">' + lab + "</button>"; }
-    var picker = '<div class="hist-pick range-btns">' + hb("", "Last 3h") + hb(today, "Today") + (days.indexOf(yest) >= 0 ? hb(yest, "Yesterday") : "") +
+    var picker = '<div class="hist-pick range-btns">' + hb("", "Last 3h") + hb("12h", "Last 12h") + hb(today, "Today") + (days.indexOf(yest) >= 0 ? hb(yest, "Yesterday") : "") +
       (older.length ? '<select id="hist-day" aria-label="Pick an earlier day"><option value="">Earlier day…</option>' + older.map(function (d) { return '<option value="' + d + '"' + (d === day ? " selected" : "") + ">" + esc(dayName(d)) + "</option>"; }).join("") + "</select>" : "") + "</div>";
     var head = '<div class="shead"><div><div class="label">' + esc(title) + '</div><b style="font-family:var(--font-display);font-size:18px">' + (waves ? "A-Beacon wave buoy" : "Tug Berth wind") + "</b></div>" +
-      (rows.length ? '<span class="hint">' + (day ? rows.length + " readings" : "latest " + esc(hm12(rows[0].t.slice(11, 16)))) + "</span>" : "") + "</div>" + picker;
-    var src = 'Read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener" style="color:var(--accent)">Port of Tauranga harbour conditions</a> page every few minutes, 4am to 11pm. Past days are kept for about 6 weeks.';
-    if (!rows.length) return '<div class="sbox">' + head + '<p class="hint" style="margin:0">' + (day && !histCache[day] && day !== today ? "Loading readings…" : "No readings logged for this time yet.") + " " + src + "</p></div>";
+      (rows.length ? '<span class="hint">' + (isDay ? rows.length + " readings" : "latest " + esc(hm12(rows[0].t.slice(11, 16)))) + "</span>" : "") + "</div>" + picker;
+    var src = 'Read off the <a href="https://www.port-tauranga.co.nz/operations/harbour-conditions/" target="_blank" rel="noopener" style="color:var(--accent)">Port of Tauranga harbour conditions</a> page every few minutes, around the clock. Past days are kept for about 6 weeks.';
+    if (!rows.length) return '<div class="sbox">' + head + '<p class="hint" style="margin:0">' + (isDay && !histCache[day] && day !== today ? "Loading readings…" : "No readings logged for this time yet.") + " " + src + "</p></div>";
     var r0 = rows[0], top, table;
     function peak(k) { var b = null; rows.forEach(function (r) { if (r[k] !== null && r[k] !== undefined && (b === null || r[k] > b[k])) b = r; }); return b; }
     /* Day views show every 15 minutes in the table; the chart uses every reading */
-    var trows = day ? rows.filter(function (r, i) { return i === 0 || +r.t.slice(14, 16) % 15 < 3; }) : rows;
+    var trows = isDay ? rows.filter(function (r, i) { return i === 0 || +r.t.slice(14, 16) % 15 < 3; }) : rows;
     var chron = rows.slice().reverse();
     if (waves) {
-      if (day) { var ps = peak("wave_sig"), pm = peak("wave_max");
+      if (isDay) { var ps = peak("wave_sig"), pm = peak("wave_max");
         top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(ps && ps.wave_sig, 1) + '<small>m peak sig · ' + esc(ps ? hm12(ps.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(pm && pm.wave_max, 1) + '<small>m biggest · ' + esc(pm ? hm12(pm.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(ps && ps.wave_per, 1) + "<small>s at peak</small></span></div>"; }
       else top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.wave_sig, 1) + '<small>m significant</small></span><span class="v">' + liveNum(r0.wave_max, 1) + '<small>m biggest</small></span><span class="v">' + liveNum(r0.wave_per, 1) + "<small>seconds</small></span></div>";
       top += '<div class="slegend"><span><i style="border-color:var(--accent)"></i>Significant</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Biggest</span></div>' +
@@ -1402,7 +1404,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
     } else {
       var kc = function (r) { var k = windKind(s, { ws: r.tug_wind, wdir: r.tug_dir }); return { k: k, col: k === "offshore" ? "var(--wind-off)" : k === "onshore" ? "var(--wind-on)" : "var(--wind-other)" }; };
       var k0 = kc(r0);
-      if (day) { var pw = peak("tug_wind"), pg = peak("tug_gust"), offN = rows.filter(function (r) { return kc(r).k === "offshore"; }).length;
+      if (isDay) { var pw = peak("tug_wind"), pg = peak("tug_gust"), offN = rows.filter(function (r) { return kc(r).k === "offshore"; }).length;
         top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(pw && pw.tug_wind, 0) + '<small>kts strongest · ' + esc(pw ? hm12(pw.t.slice(11, 16)) : "") + '</small></span><span class="v">' + liveNum(pg && pg.tug_gust, 0) + '<small>kts top gust</small></span><span class="v">' + Math.round(100 * offN / rows.length) + '%<small style="color:var(--wind-off);font-weight:600">of readings offshore</small></span></div>'; }
       else top = '<div class="strow" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span class="v">' + liveNum(r0.tug_wind, 0) + '<small>kts wind</small></span><span class="v">' + liveNum(r0.tug_gust, 0) + '<small>kts gusts</small></span><span class="v" style="font-size:15px">' + esc(dirTxt(r0.tug_dir)) + '<small style="color:' + k0.col + ';font-weight:600">' + esc(k0.k === "cross" ? "cross-shore" : k0.k) + "</small></span></div>";
       top += '<div class="slegend"><span><i style="border-color:var(--fg)"></i>Wind</span><span><i style="border-color:var(--fair);border-top-style:dashed"></i>Gusts</span></div>' +
@@ -1413,7 +1415,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
       }).join("") + "</tbody>";
     }
     var abLive = harbourRows(180).some(function (x) { return x.r.ab_gust; });
-    var note = (day ? "Table shows every 15 minutes; the chart has every reading. " : "") + (waves ? "The buoy sits off the harbour entrance, so it measures the open-sea waves heading for the Mount beaches. Significant is the average of the biggest third of waves. "
+    var note = (isDay ? "Table shows every 15 minutes; the chart has every reading. " : "") + (waves ? "The buoy sits off the harbour entrance, so it measures the open-sea waves heading for the Mount beaches. Significant is the average of the biggest third of waves. "
       : "Tug Berth is on the harbour side of the Mount, so it can read lighter than the beach in onshore winds. " + (abLive ? "" : "A-Beacon's own wind sensor is reading zero at the moment, so it's left out. "));
     return '<div class="sbox">' + head + top + '<div class="htable live-scroll"><table>' + table + "</table></div>" + '<p class="hint" style="margin:0">' + note + src + "</p></div>";
   }
